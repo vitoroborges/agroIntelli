@@ -4,15 +4,13 @@ import numpy as np
 import time
 from sklearn.ensemble import RandomForestClassifier
 
-# --- 1. CONFIGURAÇÃO VISUAL DA PÁGINA (Deve ser a primeira linha) ---
 st.set_page_config(
     page_title="AgroIntelli",
     page_icon="🌾",
-    layout="wide", # Usa a tela inteira
+    layout="wide", 
     initial_sidebar_state="expanded"
 )
 
-# CSS Customizado para dar um toque mais sofisticado
 st.markdown("""
 <style>
     .stButton>button {
@@ -31,11 +29,9 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- 2. BACKEND (Igual ao anterior, mas com cache para performance) ---
 
 @st.cache_data
 def gerar_dataset_treino():
-    # Lógica de geração de dados (Simplificada para brevidade, mas igual à anterior)
     data = {'temperatura': [], 'umidade': [], 'ph_solo': [], 'chuva': [], 'estacao': [], 'cultura': []}
 
     for _ in range(1500):
@@ -47,14 +43,10 @@ def gerar_dataset_treino():
         data['temperatura'].append(np.random.uniform(18, 28)); data['umidade'].append(np.random.uniform(50, 70))
         data['ph_solo'].append(np.random.uniform(5.5, 7.0)); data['chuva'].append(np.random.uniform(70, 120))
         data['estacao'].append(0); data['cultura'].append('Milho')
-        # Café
+        # Feijão
         data['temperatura'].append(np.random.uniform(18, 24)); data['umidade'].append(np.random.uniform(60, 80))
-        data['ph_solo'].append(np.random.uniform(5.0, 6.5)); data['chuva'].append(np.random.uniform(100, 160))
-        data['estacao'].append(2); data['cultura'].append('Café')
-        # Trigo
-        data['temperatura'].append(np.random.uniform(10, 20)); data['umidade'].append(np.random.uniform(30, 60))
-        data['ph_solo'].append(np.random.uniform(6.0, 7.5)); data['chuva'].append(np.random.uniform(40, 90))
-        data['estacao'].append(3); data['cultura'].append('Trigo')
+        data['ph_solo'].append(np.random.uniform(6.0, 7.0)); data['chuva'].append(np.random.uniform(100, 160))
+        data['estacao'].append(1); data['cultura'].append('Feijão')
         # Soja (Adicionado para variar)
         data['temperatura'].append(np.random.uniform(20, 30)); data['umidade'].append(np.random.uniform(40, 70))
         data['ph_solo'].append(np.random.uniform(6.0, 7.0)); data['chuva'].append(np.random.uniform(100, 200))
@@ -73,16 +65,13 @@ def treinar_modelo():
 
 model, feature_names = treinar_modelo()
 
-# Dicionário de ícones e informações extras
 info_culturas = {
     'Arroz': {'icon': '🍚', 'desc': 'Requer áreas alagadas ou muita chuva.'},
     'Milho': {'icon': '🌽', 'desc': 'Versátil, exige nitrogênio no solo.'},
-    'Café': {'icon': '☕', 'desc': 'Gosta de altitude e clima ameno.'},
-    'Trigo': {'icon': '🌾', 'desc': 'Cultura de inverno, tolerante ao frio.'},
+    'Feijão': {'icon': '🫘', 'desc': 'Gosta de bastante sol e clima ameno.'},
     'Soja': {'icon': '🌱', 'desc': 'Principal commodity, gosta de sol pleno.'}
 }
 
-# --- 3. BARRA LATERAL (CONTROLES) ---
 with st.sidebar:
     st.image("https://cdn-icons-png.flaticon.com/512/1040/1040241.png", width=80)
     st.title("Parâmetros de Análise")
@@ -103,13 +92,9 @@ with st.sidebar:
     st.markdown("---")
     btn_analisar = st.button("🚀 Processar Recomendação")
 
-# --- 4. ÁREA PRINCIPAL (DASHBOARD) ---
-
-# Cabeçalho principal
 st.title("🌾 AgroIntelli")
 st.markdown("Sistema de Apoio à Decisão Agrícola baseado em **Machine Learning**.")
 
-# Exibir métricas atuais no topo (Feedback visual imediato)
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Temperatura", f"{temp}°C", delta="Ideal" if 20 < temp < 30 else "Extremo")
 col2.metric("Chuva", f"{chuva} mm")
@@ -120,18 +105,15 @@ st.divider()
 
 if btn_analisar:
     with st.spinner('Analisando 1.500 registros históricos e calculando probabilidades...'):
-        time.sleep(1) # Efeito visual de processamento
+        time.sleep(1) 
 
-        # Predição
         entrada = [[temp, umidade, ph, chuva, estacao_valor]]
         predicao_idx = model.predict(entrada)[0]
         probabilidades = model.predict_proba(entrada)[0]
         classes = model.classes_
 
-        # Pegar infos da cultura vencedora
         info = info_culturas.get(predicao_idx, {'icon': '❓', 'desc': 'Sem dados extras'})
 
-    # --- RESULTADO PRINCIPAL ---
     c_res1, c_res2 = st.columns([1, 2])
 
     with c_res1:
@@ -141,12 +123,10 @@ if btn_analisar:
         st.info(f"**Dica:** {info['desc']}")
 
     with c_res2:
-        # Criar abas para análises detalhadas
         tab1, tab2, tab3 = st.tabs(["📊 Probabilidades", "🧠 Por que essa decisão?", "📋 Relatório"])
 
         with tab1:
             st.write("Confiança do modelo para cada cultura:")
-            # Criar dataframe para o gráfico
             df_prob = pd.DataFrame({'Cultura': classes, 'Probabilidade': probabilidades})
             df_prob = df_prob.set_index('Cultura')
             st.bar_chart(df_prob, color="#4CAF50")
@@ -169,9 +149,7 @@ if btn_analisar:
             })
 
 else:
-    # Estado inicial (antes de clicar no botão)
     st.info("👈 Ajuste os parâmetros na barra lateral e clique em 'Processar Recomendação' para iniciar.")
 
-    # Mostrar um "teaser" dos dados
     with st.expander("Ver base de conhecimento (Amostra de dados sintéticos)"):
         st.dataframe(gerar_dataset_treino().head(5), use_container_width=True)
